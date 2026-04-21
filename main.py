@@ -264,19 +264,20 @@ def main():
     
     parser = argparse.ArgumentParser(
         description='用户转化路径归因分析系统',
-        formatter_class=argparse.RawDescriptionHelpFormatter
-    )
-    
-    parser.add_argument(
-        '-i', '--interactive',
-        action='store_true',
-        help='使用交互式模式，允许自定义参数'
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        add_help=False
     )
     
     parser.add_argument(
         '-h', '--help',
         action='store_true',
         help='显示详细帮助信息'
+    )
+    
+    parser.add_argument(
+        '-i', '--interactive',
+        action='store_true',
+        help='使用交互式模式，允许自定义参数'
     )
     
     parser.add_argument(
