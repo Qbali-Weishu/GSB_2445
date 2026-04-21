@@ -96,11 +96,12 @@ def run_full_analysis(n_users: int = 10000,
             print(f"     - 首次点击贡献值: {channel_data['first_click_contribution_value']:.0f}")
             print(f"     - 末次点击贡献值: {channel_data['last_click_contribution_value']:.0f}")
             print(f"     - 贡献差异: {channel_data['contribution_difference']:.0f}")
-            print(f"     - 差异百分比: {channel_data['contribution_difference_percentage']:.1f}%")
+            print(f"     - 百分点差异: {channel_data['contribution_difference_percentage_points']:.1f} 个百分点")
             print(f"     - 首次点击ROI: {channel_data['first_click_roi']:.1f}%")
             print(f"     - 末次点击ROI: {channel_data['last_click_roi']:.1f}%")
     else:
-        print("\nℹ️ 未识别到明显的辅助转化渠道（差异未超过5%）")
+        threshold = summary_stats.get('assist_channel_threshold', 5.0)
+        print(f"\nℹ️ 未识别到明显的辅助转化渠道（差异未超过{threshold}个百分点）")
     
     # 总体分析
     print("\n" + "-"*70)

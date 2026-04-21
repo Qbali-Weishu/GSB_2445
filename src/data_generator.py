@@ -241,6 +241,7 @@ class UserPathDataGenerator:
     def _generate_channel_sequence(self, n_touches: int) -> List[str]:
         """
         生成渠道序列，考虑渠道的首次点击偏好
+        权重加入正态分布随机波动，模拟真实数据分布
         
         Args:
             n_touches: 触达次数
@@ -253,11 +254,17 @@ class UserPathDataGenerator:
         if n_touches < 1:
             return sequence
         
-        # 首次点击根据first_click_weight加权选择
-        first_channel_weights = [
-            self.channel_config[channel]['first_click_weight'] 
-            for channel in self.channels
-        ]
+        # 首次点击根据first_click_weight加权选择（加入正态分布随机波动）
+        first_channel_weights = []
+        for channel in self.channels:
+            base_weight = self.channel_config[channel]['first_click_weight']
+            # 加入正态分布随机波动：标准差为基础权重的20%
+            # 但限制最小权重为基础权重的50%，最大为基础权重的200%
+            noise = self.rng.normal(0, base_weight * 0.2)
+            noisy_weight = base_weight + noise
+            noisy_weight = max(min(noisy_weight, base_weight * 2.0), base_weight * 0.5)
+            first_channel_weights.append(noisy_weight)
+        
         # 归一化权重
         total_weight = sum(first_channel_weights)
         normalized_weights = [w / total_weight for w in first_channel_weights]
@@ -268,12 +275,17 @@ class UserPathDataGenerator:
         )
         sequence.append(first_channel)
         
-        # 后续点击基于base_impact加权选择
+        # 后续点击基于base_impact加权选择（同样加入随机波动）
         for _ in range(n_touches - 1):
-            channel_weights = [
-                self.channel_config[channel]['base_impact'] 
-                for channel in self.channels
-            ]
+            channel_weights = []
+            for channel in self.channels:
+                base_impact = self.channel_config[channel]['base_impact']
+                # 加入正态分布随机波动
+                noise = self.rng.normal(0, base_impact * 0.25)  # 稍微大一点的波动
+                noisy_impact = base_impact + noise
+                noisy_impact = max(min(noisy_impact, base_impact * 2.5), base_impact * 0.3)
+                channel_weights.append(noisy_impact)
+            
             # 归一化权重
             total_weight = sum(channel_weights)
             normalized_weights = [w / total_weight for w in channel_weights]
